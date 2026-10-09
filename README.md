@@ -2,7 +2,29 @@
 
 [![Built on Xano](https://img.shields.io/badge/built_on-Xano-0055FF)](https://xano.com)
 
-_Describe full-stack-photography here: what it does and who it is for._
+**Dev Lab**: a phone-first companion for film photographers who develop and print at
+home. Plan a session from a recipe, run the multi-step chemistry timer, work out
+exposures, track your mixed chemistry and keep a log of every roll.
+
+- **Darkroom safe mode**: red-only on pure black (no white, blue or green, no images or
+  animation), three brightness levels, glove-sized controls, and the screen kept awake
+  while timing. Light and Dark themes too. The choice is saved per user and applied
+  before first paint.
+- **Library**: seeded films, developers, dev recipes and step templates (B&W, C-41,
+  E-6). Users add their own and duplicate shared ones to tweak them.
+- **Dev timer**: steps from the template with the recipe's developer time, agitation
+  call-outs, sound and vibration cues, pause / skip / add time, and temperature and
+  push/pull compensation. A reload mid-dev resumes the run.
+- **Calculators**: reciprocity (formula plus manufacturer tables), depth of field,
+  Sunny 16, EV, bellows, filter factor, dilution, and an f-stop enlarger timer with a
+  test-strip generator.
+- **Chemistry and log**: capacity and shelf-life warnings (with C-41 time compensation per
+  roll), plus a searchable history and per-film stats.
+
+Reciprocity, depth of field and dev-time adjustment run on the backend
+([`xano/functions/calc.ts`](xano/functions/calc.ts)), with on-device fallbacks so the app
+still answers offline. The seeded times and reciprocity exponents are starting points,
+not data-sheet guarantees.
 
 The backend under [`xano/`](xano/) is TypeScript, authored with the
 [Xano SDK](https://github.com/xano-sdk/sdk) and running on [Xano](https://xano.com). It runs

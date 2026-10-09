@@ -118,11 +118,134 @@
   --sidebar-ring: oklch(0.556 0 0);
 }
 
+/* Darkroom safe mode: red-only light on pure black. Every colour below is
+   rgb(r, 0, 0) — `color-mix` with black only scales the red channel — so no
+   blue, green or white reaches paper. `data-dim` on <html> picks the level. */
+.darkroom {
+  --dr: #b30000;
+  --dr-strong: var(--dr);
+  --dr-soft: color-mix(in srgb, var(--dr) 70%, black);
+  --dr-faint: color-mix(in srgb, var(--dr) 28%, black);
+  --dr-fill: color-mix(in srgb, var(--dr) 16%, black);
+  color-scheme: dark;
+  color: var(--dr);
+  caret-color: var(--dr);
+  background: #000;
+  --background: #000;
+  --foreground: var(--dr-strong);
+  --card: #000;
+  --card-foreground: var(--dr-strong);
+  --popover: #000;
+  --popover-foreground: var(--dr-strong);
+  --primary: var(--dr-fill);
+  --primary-foreground: var(--dr-strong);
+  --secondary: #000;
+  --secondary-foreground: var(--dr-strong);
+  --muted: var(--dr-fill);
+  --muted-foreground: var(--dr-soft);
+  --accent: var(--dr-fill);
+  --accent-foreground: var(--dr-strong);
+  --destructive: var(--dr-strong);
+  --border: var(--dr-faint);
+  --input: var(--dr-faint);
+  --ring: var(--dr-soft);
+  --chart-1: var(--dr-strong);
+  --chart-2: var(--dr-soft);
+  --chart-3: var(--dr-faint);
+  --chart-4: var(--dr-fill);
+  --chart-5: var(--dr-faint);
+  --sidebar: #000;
+  --sidebar-foreground: var(--dr-strong);
+  --sidebar-primary: var(--dr-fill);
+  --sidebar-primary-foreground: var(--dr-strong);
+  --sidebar-accent: var(--dr-fill);
+  --sidebar-accent-foreground: var(--dr-strong);
+  --sidebar-border: var(--dr-faint);
+  --sidebar-ring: var(--dr-soft);
+}
+.darkroom[data-dim="high"] {
+  --dr: #ff0000;
+}
+.darkroom[data-dim="medium"] {
+  --dr: #b30000;
+}
+.darkroom[data-dim="low"] {
+  --dr: #5c0000;
+}
+
+/* No motion, no fades through grey, no images, no stray white. */
+.darkroom *,
+.darkroom *::before,
+.darkroom *::after {
+  transition: none !important;
+  animation: none !important;
+  box-shadow: none !important;
+  text-shadow: none !important;
+}
+.darkroom img,
+.darkroom video,
+.darkroom picture,
+.darkroom canvas {
+  display: none !important;
+}
+.darkroom ::selection {
+  background: var(--dr-faint);
+  color: var(--dr-strong);
+}
+.darkroom [data-slot="dialog-overlay"] {
+  background: #000 !important;
+}
+/* shadcn hard-codes white text on destructive buttons. */
+.darkroom [data-slot="button"][data-variant="destructive"] {
+  background: #000;
+  color: var(--dr-strong);
+}
+/* Outlines carry buttons instead of filled light. */
+.darkroom [data-slot="button"] {
+  border: 2px solid var(--dr-soft);
+}
+.darkroom input,
+.darkroom textarea,
+.darkroom select {
+  caret-color: var(--dr-strong);
+}
+.darkroom input:-webkit-autofill {
+  -webkit-text-fill-color: var(--dr-strong);
+  -webkit-box-shadow: 0 0 0 1000px #000 inset !important;
+}
+.darkroom input::placeholder,
+.darkroom textarea::placeholder {
+  color: var(--dr-faint);
+}
+/* Native widgets ignore the palette: hide spinners, tint scrollbars. */
+.darkroom input[type="number"] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+.darkroom input[type="number"]::-webkit-inner-spin-button,
+.darkroom input[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+.darkroom,
+.darkroom * {
+  scrollbar-color: var(--dr-faint) #000;
+}
+/* Bigger type and targets for wet gloves. */
+.darkroom body {
+  font-size: 1.0625rem;
+}
+.darkroom [data-slot="button"] {
+  min-height: 3rem;
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;
   }
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background text-foreground antialiased;
+    -webkit-tap-highlight-color: transparent;
+    overscroll-behavior-y: none;
   }
 }

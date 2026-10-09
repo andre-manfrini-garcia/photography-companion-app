@@ -6,17 +6,52 @@
       "canonical": "authn",
       "canonical_source": "code"
     },
+    "app:lab": {
+      "guid": "bb6cf14ba6488cb3ddf215479ea8b836",
+      "canonical": "darkroom-lab",
+      "canonical_source": "code"
+    },
     "dbo:account": {
       "guid": "f2f78af06c7c59b550823db5edae97bc"
+    },
+    "dbo:chemistry_batches": {
+      "guid": "57a44c2dbb0ce02b2642100017fdc047"
+    },
+    "dbo:dev_sessions": {
+      "guid": "a6421e207145ce596281fce1c51edece"
+    },
+    "dbo:developers": {
+      "guid": "a81a78e394c3e825fa5b04b775d55035"
     },
     "dbo:event_log": {
       "guid": "e9148697952846994def7eb0a467d6cd"
     },
+    "dbo:films": {
+      "guid": "991d201196b7a39bc9f7f00dabb096bb"
+    },
+    "dbo:process_templates": {
+      "guid": "525d7204c50f1a86dbb6dfa7bed2b5df"
+    },
+    "dbo:recipes": {
+      "guid": "3cdb90b2635660f00b3b5a27b59d261f"
+    },
     "dbo:user": {
       "guid": "efb558104909137dac95907814c26051"
     },
+    "dbo:user_settings": {
+      "guid": "7f1c7f90cca2c7d240c582dded4e961f"
+    },
     "function:Getting Started Template/create_event_log": {
       "guid": "19bb274c20b194d7fa03ca4bafb3ac4c"
+    },
+    "function:calc_dev_time": {
+      "guid": "35141a552d466a29a50a92ecc49a6714"
+    },
+    "function:calc_dof": {
+      "guid": "7793f0e08ce62fddd44b5e2cbe5fe196"
+    },
+    "function:calc_reciprocity": {
+      "guid": "e3a8b93d8713af33dfb89b891cd263b9"
     },
     "query:Authentication|GET|auth/me": {
       "guid": "8e64176a70b122ffed0ce68ceed6b9ce"
@@ -26,6 +61,99 @@
     },
     "query:Authentication|POST|auth/signup": {
       "guid": "ad508f9d25b77a54e415db5c45d0d8d0"
+    },
+    "query:lab|DELETE|chemistry_batches/{batch_id}": {
+      "guid": "8b1b628db75e8d74791ed0d6ff9ea1d0"
+    },
+    "query:lab|DELETE|dev_sessions/{session_id}": {
+      "guid": "fa2f13e61c3e8d793cd4b3d111d7b68d"
+    },
+    "query:lab|DELETE|developers/{developer_id}": {
+      "guid": "09bfeaa2c3ef747ca4fae941bd98d374"
+    },
+    "query:lab|DELETE|films/{film_id}": {
+      "guid": "ab47d6f7c26a8dee39a261b85656fff1"
+    },
+    "query:lab|DELETE|process_templates/{template_id}": {
+      "guid": "5b3722bb15df47f80b7394ae4ffd6a9a"
+    },
+    "query:lab|DELETE|recipes/{recipe_id}": {
+      "guid": "8d573b298b82d703df91b9e0b401983e"
+    },
+    "query:lab|GET|chemistry_batches": {
+      "guid": "9ca86926c4669aaeaa43d19782768512"
+    },
+    "query:lab|GET|dev_sessions": {
+      "guid": "a53912818b0c653ded99ecf7aa23e2cd"
+    },
+    "query:lab|GET|developers": {
+      "guid": "abf7500a04bbf8dbd9951cbfae6e43e7"
+    },
+    "query:lab|GET|films": {
+      "guid": "217cd83789d672ae26889198053d502f"
+    },
+    "query:lab|GET|process_templates": {
+      "guid": "b40ec30e236d62c73affaf099d1d0b2f"
+    },
+    "query:lab|GET|recipes": {
+      "guid": "1fd92397415f66644e09d18515eb1e6a"
+    },
+    "query:lab|GET|settings": {
+      "guid": "c798bc53542f072af4739cfdb8c38802"
+    },
+    "query:lab|GET|stats/films": {
+      "guid": "6ac7d8370a8546889473b4a226df1b12"
+    },
+    "query:lab|POST|calc/dev_time": {
+      "guid": "033595c911c48bfcf7fa66e00cbc3f1b"
+    },
+    "query:lab|POST|calc/dof": {
+      "guid": "0f89a3137fa1ab74a3bd289dc76f5d93"
+    },
+    "query:lab|POST|calc/reciprocity": {
+      "guid": "13fd79e5555291b2567d8aec1c081a6c"
+    },
+    "query:lab|POST|chemistry_batches": {
+      "guid": "661f0df3ee57fdd7f1a305b459d73d5c"
+    },
+    "query:lab|POST|chemistry_batches/{batch_id}/use": {
+      "guid": "3cc3234fcb9b47bf73cb48651f7ac3ba"
+    },
+    "query:lab|POST|dev_sessions": {
+      "guid": "f828ed0950c0c49135a8f319f472bf27"
+    },
+    "query:lab|POST|developers": {
+      "guid": "f45519abc52ed4ed1ac335af81e8f6c0"
+    },
+    "query:lab|POST|films": {
+      "guid": "8ec9816a46ae0d9b8b627b2a2eb56ffe"
+    },
+    "query:lab|POST|process_templates": {
+      "guid": "07e6b4781825879cf267b0c11dd0947b"
+    },
+    "query:lab|POST|recipes": {
+      "guid": "08b7a4b9872b7bc05ea36799023a7aef"
+    },
+    "query:lab|PUT|chemistry_batches/{batch_id}": {
+      "guid": "b1e865449715b57742c493df0fe7e017"
+    },
+    "query:lab|PUT|dev_sessions/{session_id}": {
+      "guid": "8de97fe6b7e1bb0882874838d337532c"
+    },
+    "query:lab|PUT|developers/{developer_id}": {
+      "guid": "8ce3d4a6848b96badc94ab66f231d9e6"
+    },
+    "query:lab|PUT|films/{film_id}": {
+      "guid": "cc9dd8b40da5024b6b3d79748a2b89f9"
+    },
+    "query:lab|PUT|process_templates/{template_id}": {
+      "guid": "feab3a88b787aa12de29dc012c31321f"
+    },
+    "query:lab|PUT|recipes/{recipe_id}": {
+      "guid": "aad82c8d2f7a169f1f7c5c5d45b27df0"
+    },
+    "query:lab|PUT|settings": {
+      "guid": "7981d0c051835d5f8b64b561f521c78b"
     }
   }
 }

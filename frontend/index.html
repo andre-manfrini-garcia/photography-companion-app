@@ -2,16 +2,29 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>full-stack-photography</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#000000" />
+    <meta name="description" content="Film development lab companion: dev timer, calculators, chemistry and log." />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <title>Dev Lab</title>
     <script>
-      // Sets the `dark` class before first paint, so the page never flashes
-      // light before switching. Keep this inline and above the stylesheet.
+      // Applies the saved theme before first paint, so the page never flashes
+      // light (fatal in a darkroom). Keep this inline and above the stylesheet.
+      // lib/theme.ts writes the same keys.
       (function () {
         try {
-          var media = window.matchMedia("(prefers-color-scheme: dark)");
-          var dark = media.matches;
-          document.documentElement.classList.toggle("dark", dark);
+          var root = document.documentElement;
+          var mode = localStorage.getItem("lab.theme");
+          if (mode !== "light" && mode !== "dark" && mode !== "darkroom") {
+            mode = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+          }
+          var dim = localStorage.getItem("lab.dim") || "medium";
+          root.classList.toggle("dark", mode !== "light");
+          root.classList.toggle("darkroom", mode === "darkroom");
+          root.dataset.dim = dim;
+          if (mode !== "light") root.style.background = mode === "darkroom" ? "#000" : "#0a0a0a";
+          document.querySelector('meta[name="theme-color"]').setAttribute("content", mode === "light" ? "#ffffff" : "#000000");
         } catch (e) {}
       })();
     </script>

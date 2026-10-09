@@ -85,6 +85,37 @@ export const ROUTES = {
   "POST auth/login": { verb: "POST", path: "/api:authn/auth/login" },
   "GET auth/me": { verb: "GET", path: "/api:authn/auth/me" },
   "POST auth/signup": { verb: "POST", path: "/api:authn/auth/signup" },
+  "POST calc/dev_time": { verb: "POST", path: "/api:darkroom-lab/calc/dev_time" },
+  "POST calc/dof": { verb: "POST", path: "/api:darkroom-lab/calc/dof" },
+  "POST calc/reciprocity": { verb: "POST", path: "/api:darkroom-lab/calc/reciprocity" },
+  "GET chemistry_batches": { verb: "GET", path: "/api:darkroom-lab/chemistry_batches" },
+  "POST chemistry_batches": { verb: "POST", path: "/api:darkroom-lab/chemistry_batches" },
+  "DELETE chemistry_batches/{batch_id}": { verb: "DELETE", path: "/api:darkroom-lab/chemistry_batches/{batch_id}" },
+  "PUT chemistry_batches/{batch_id}": { verb: "PUT", path: "/api:darkroom-lab/chemistry_batches/{batch_id}" },
+  "POST chemistry_batches/{batch_id}/use": { verb: "POST", path: "/api:darkroom-lab/chemistry_batches/{batch_id}/use" },
+  "GET dev_sessions": { verb: "GET", path: "/api:darkroom-lab/dev_sessions" },
+  "POST dev_sessions": { verb: "POST", path: "/api:darkroom-lab/dev_sessions" },
+  "DELETE dev_sessions/{session_id}": { verb: "DELETE", path: "/api:darkroom-lab/dev_sessions/{session_id}" },
+  "PUT dev_sessions/{session_id}": { verb: "PUT", path: "/api:darkroom-lab/dev_sessions/{session_id}" },
+  "GET developers": { verb: "GET", path: "/api:darkroom-lab/developers" },
+  "POST developers": { verb: "POST", path: "/api:darkroom-lab/developers" },
+  "DELETE developers/{developer_id}": { verb: "DELETE", path: "/api:darkroom-lab/developers/{developer_id}" },
+  "PUT developers/{developer_id}": { verb: "PUT", path: "/api:darkroom-lab/developers/{developer_id}" },
+  "GET films": { verb: "GET", path: "/api:darkroom-lab/films" },
+  "POST films": { verb: "POST", path: "/api:darkroom-lab/films" },
+  "DELETE films/{film_id}": { verb: "DELETE", path: "/api:darkroom-lab/films/{film_id}" },
+  "PUT films/{film_id}": { verb: "PUT", path: "/api:darkroom-lab/films/{film_id}" },
+  "GET process_templates": { verb: "GET", path: "/api:darkroom-lab/process_templates" },
+  "POST process_templates": { verb: "POST", path: "/api:darkroom-lab/process_templates" },
+  "DELETE process_templates/{template_id}": { verb: "DELETE", path: "/api:darkroom-lab/process_templates/{template_id}" },
+  "PUT process_templates/{template_id}": { verb: "PUT", path: "/api:darkroom-lab/process_templates/{template_id}" },
+  "GET recipes": { verb: "GET", path: "/api:darkroom-lab/recipes" },
+  "POST recipes": { verb: "POST", path: "/api:darkroom-lab/recipes" },
+  "DELETE recipes/{recipe_id}": { verb: "DELETE", path: "/api:darkroom-lab/recipes/{recipe_id}" },
+  "PUT recipes/{recipe_id}": { verb: "PUT", path: "/api:darkroom-lab/recipes/{recipe_id}" },
+  "GET settings": { verb: "GET", path: "/api:darkroom-lab/settings" },
+  "PUT settings": { verb: "PUT", path: "/api:darkroom-lab/settings" },
+  "GET stats/films": { verb: "GET", path: "/api:darkroom-lab/stats/films" },
 } as const;
 
 /**
@@ -101,6 +132,37 @@ export function routePath<N extends RouteName>(name: ManyRoutes<N>, params?: Rec
 export function routePath(name: "POST auth/login"): string;
 export function routePath(name: "GET auth/me"): string;
 export function routePath(name: "POST auth/signup"): string;
+export function routePath(name: "POST calc/dev_time"): string;
+export function routePath(name: "POST calc/dof"): string;
+export function routePath(name: "POST calc/reciprocity"): string;
+export function routePath(name: "GET chemistry_batches"): string;
+export function routePath(name: "POST chemistry_batches"): string;
+export function routePath(name: "DELETE chemistry_batches/{batch_id}", params: { "batch_id": string | number }): string;
+export function routePath(name: "PUT chemistry_batches/{batch_id}", params: { "batch_id": string | number }): string;
+export function routePath(name: "POST chemistry_batches/{batch_id}/use", params: { "batch_id": string | number }): string;
+export function routePath(name: "GET dev_sessions"): string;
+export function routePath(name: "POST dev_sessions"): string;
+export function routePath(name: "DELETE dev_sessions/{session_id}", params: { "session_id": string | number }): string;
+export function routePath(name: "PUT dev_sessions/{session_id}", params: { "session_id": string | number }): string;
+export function routePath(name: "GET developers"): string;
+export function routePath(name: "POST developers"): string;
+export function routePath(name: "DELETE developers/{developer_id}", params: { "developer_id": string | number }): string;
+export function routePath(name: "PUT developers/{developer_id}", params: { "developer_id": string | number }): string;
+export function routePath(name: "GET films"): string;
+export function routePath(name: "POST films"): string;
+export function routePath(name: "DELETE films/{film_id}", params: { "film_id": string | number }): string;
+export function routePath(name: "PUT films/{film_id}", params: { "film_id": string | number }): string;
+export function routePath(name: "GET process_templates"): string;
+export function routePath(name: "POST process_templates"): string;
+export function routePath(name: "DELETE process_templates/{template_id}", params: { "template_id": string | number }): string;
+export function routePath(name: "PUT process_templates/{template_id}", params: { "template_id": string | number }): string;
+export function routePath(name: "GET recipes"): string;
+export function routePath(name: "POST recipes"): string;
+export function routePath(name: "DELETE recipes/{recipe_id}", params: { "recipe_id": string | number }): string;
+export function routePath(name: "PUT recipes/{recipe_id}", params: { "recipe_id": string | number }): string;
+export function routePath(name: "GET settings"): string;
+export function routePath(name: "PUT settings"): string;
+export function routePath(name: "GET stats/films"): string;
 
 export function routePath(name: RouteName, params?: Record<string, string | number>): string {
   // Read through a widened view: a workspace with no endpoints at all makes
@@ -132,6 +194,237 @@ export type RouteInputs = {
     email?: string;
     password?: string;
   };
+  "POST calc/dev_time": {
+    base_time_sec: number;
+    recipe_temp_c?: number;
+    actual_temp_c?: number;
+    recipe_ei?: number;
+    target_ei?: number;
+    process?: "bw" | "c41" | "e6";
+    extra_pct?: number;
+  };
+  "POST calc/dof": {
+    focal_mm: number;
+    aperture: number;
+    distance_m: number;
+    format?: "35mm" | "645" | "6x6" | "6x7" | "4x5";
+    coc_mm?: number;
+  };
+  "POST calc/reciprocity": {
+    metered_sec: number;
+    film_id?: number;
+    p?: number;
+    threshold_sec?: number;
+  };
+  "GET chemistry_batches": {
+    include_retired?: boolean;
+  };
+  "POST chemistry_batches": {
+    chemical: string;
+    kind?: "developer" | "stop" | "fixer" | "bleach" | "blix" | "stabilizer" | "wetting" | "c41_kit" | "e6_kit" | "other";
+    developer_id?: number;
+    mixed_at?: number | null;
+    volume_ml?: number;
+    rolls_processed?: number;
+    capacity_rolls?: number;
+    shelf_life_days?: number;
+    time_comp_pct_per_roll?: number;
+    notes?: string;
+    retired?: boolean;
+  };
+  "DELETE chemistry_batches/{batch_id}": {
+    batch_id: number;
+  };
+  "PUT chemistry_batches/{batch_id}": {
+    batch_id: number;
+    chemical: string;
+    kind?: "developer" | "stop" | "fixer" | "bleach" | "blix" | "stabilizer" | "wetting" | "c41_kit" | "e6_kit" | "other";
+    developer_id?: number;
+    mixed_at?: number | null;
+    volume_ml?: number;
+    rolls_processed?: number;
+    capacity_rolls?: number;
+    shelf_life_days?: number;
+    time_comp_pct_per_roll?: number;
+    notes?: string;
+    retired?: boolean;
+  };
+  "POST chemistry_batches/{batch_id}/use": {
+    batch_id: number;
+    rolls?: number;
+  };
+  "GET dev_sessions": {
+    q?: string;
+    film_id?: number;
+    min_rating?: number;
+    page?: number;
+    per_page?: number;
+  };
+  "POST dev_sessions": {
+    film_id: number;
+    recipe_id?: number;
+    developer_id?: number;
+    process?: "bw" | "c41" | "e6";
+    roll_label?: string;
+    format?: string;
+    frames?: number;
+    camera?: string;
+    ei?: number;
+    dilution?: string;
+    temp_c?: number;
+    dev_time_sec?: number;
+    steps_log?: unknown;
+    notes?: string;
+    rating?: number;
+    developed_at?: number | null;
+    batch_ids?: number[];
+  };
+  "DELETE dev_sessions/{session_id}": {
+    session_id: number;
+  };
+  "PUT dev_sessions/{session_id}": {
+    session_id: number;
+    film_id: number;
+    recipe_id?: number;
+    developer_id?: number;
+    process?: "bw" | "c41" | "e6";
+    roll_label?: string;
+    format?: string;
+    frames?: number;
+    camera?: string;
+    ei?: number;
+    dilution?: string;
+    temp_c?: number;
+    dev_time_sec?: number;
+    steps_log?: unknown;
+    notes?: string;
+    rating?: number;
+    developed_at?: number | null;
+  };
+  "GET developers": {
+    process?: string;
+  };
+  "POST developers": {
+    name: string;
+    manufacturer?: string;
+    process?: "bw" | "c41" | "e6";
+    dilutions?: string[];
+    one_shot?: boolean;
+    capacity_rolls_per_liter?: number;
+    shelf_life_days?: number;
+    notes?: string;
+  };
+  "DELETE developers/{developer_id}": {
+    developer_id: number;
+  };
+  "PUT developers/{developer_id}": {
+    developer_id: number;
+    name: string;
+    manufacturer?: string;
+    process?: "bw" | "c41" | "e6";
+    dilutions?: string[];
+    one_shot?: boolean;
+    capacity_rolls_per_liter?: number;
+    shelf_life_days?: number;
+    notes?: string;
+  };
+  "GET films": {
+    process?: string;
+    q?: string;
+  };
+  "POST films": {
+    name: string;
+    manufacturer?: string;
+    process?: "bw" | "c41" | "e6";
+    iso?: number;
+    formats?: string[];
+    reciprocity_p?: number;
+    reciprocity_threshold_sec?: number;
+    reciprocity_table?: unknown;
+    reciprocity_notes?: string;
+    notes?: string;
+  };
+  "DELETE films/{film_id}": {
+    film_id: number;
+  };
+  "PUT films/{film_id}": {
+    film_id: number;
+    name: string;
+    manufacturer?: string;
+    process?: "bw" | "c41" | "e6";
+    iso?: number;
+    formats?: string[];
+    reciprocity_p?: number;
+    reciprocity_threshold_sec?: number;
+    reciprocity_table?: unknown;
+    reciprocity_notes?: string;
+    notes?: string;
+  };
+  "GET process_templates": {
+    process?: string;
+  };
+  "POST process_templates": {
+    name: string;
+    process?: "bw" | "c41" | "e6";
+    steps: unknown;
+    is_default?: boolean;
+  };
+  "DELETE process_templates/{template_id}": {
+    template_id: number;
+  };
+  "PUT process_templates/{template_id}": {
+    template_id: number;
+    name: string;
+    process?: "bw" | "c41" | "e6";
+    steps: unknown;
+    is_default?: boolean;
+  };
+  "GET recipes": {
+    film_id?: number;
+    developer_id?: number;
+    process?: string;
+  };
+  "POST recipes": {
+    film_id: number;
+    developer_id: number;
+    dilution?: string;
+    ei?: number;
+    temp_c?: number;
+    time_sec: number;
+    agitation?: string;
+    agitation_initial_sec?: number;
+    agitation_interval_sec?: number;
+    agitation_duration_sec?: number;
+    notes?: string;
+  };
+  "DELETE recipes/{recipe_id}": {
+    recipe_id: number;
+  };
+  "PUT recipes/{recipe_id}": {
+    recipe_id: number;
+    film_id: number;
+    developer_id: number;
+    dilution?: string;
+    ei?: number;
+    temp_c?: number;
+    time_sec: number;
+    agitation?: string;
+    agitation_initial_sec?: number;
+    agitation_interval_sec?: number;
+    agitation_duration_sec?: number;
+    notes?: string;
+  };
+  "GET settings": {};
+  "PUT settings": {
+    theme?: "light" | "dark" | "darkroom";
+    darkroom_brightness?: "low" | "medium" | "high";
+    temp_unit?: "c" | "f";
+    sound?: boolean;
+    vibration?: boolean;
+    keep_awake?: boolean;
+    default_tank_ml?: number;
+  };
+  "GET stats/films": {};
 };
 
 /** The path params of every realtime channel, keyed exactly like CHANNELS. */
