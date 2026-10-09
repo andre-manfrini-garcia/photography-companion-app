@@ -2,9 +2,10 @@
   "version": 1,
   "objects": {
     "app:Authentication": {
-      "guid": "418bb3d99f5c721ab78c30d97d651e90",
+      "guid": "Dnuovk0NMKutwKGMvpN1J53bIHY",
       "canonical": "authn",
-      "canonical_source": "code"
+      "canonical_source": "code",
+      "imported": true
     },
     "app:lab": {
       "guid": "bb6cf14ba6488cb3ddf215479ea8b836",
@@ -36,7 +37,8 @@
       "guid": "3cdb90b2635660f00b3b5a27b59d261f"
     },
     "dbo:user": {
-      "guid": "efb558104909137dac95907814c26051"
+      "guid": "5jvjcuhI523HM-f_wbCXR7U3bE8",
+      "imported": true
     },
     "dbo:user_settings": {
       "guid": "7f1c7f90cca2c7d240c582dded4e961f"
@@ -54,13 +56,16 @@
       "guid": "e3a8b93d8713af33dfb89b891cd263b9"
     },
     "query:Authentication|GET|auth/me": {
-      "guid": "8e64176a70b122ffed0ce68ceed6b9ce"
+      "guid": "m9wEFvwLcr86qHbVd0WndlFTe0E",
+      "imported": true
     },
     "query:Authentication|POST|auth/login": {
-      "guid": "35b7bbd1552626fbc8b7b6c1115c70df"
+      "guid": "wAhhP6ARRNkmcPoaYUpOfUkDiBc",
+      "imported": true
     },
     "query:Authentication|POST|auth/signup": {
-      "guid": "ad508f9d25b77a54e415db5c45d0d8d0"
+      "guid": "a7LHDSoSKB-dtTTDsUf2u-_LjC4",
+      "imported": true
     },
     "query:lab|DELETE|chemistry_batches/{batch_id}": {
       "guid": "8b1b628db75e8d74791ed0d6ff9ea1d0"
@@ -154,6 +159,9 @@
     },
     "query:lab|PUT|settings": {
       "guid": "7981d0c051835d5f8b64b561f521c78b"
+    },
+    "workspace": {
+      "canonical": "NPuDo04x"
     }
   }
 }
