@@ -72,11 +72,11 @@ Inspect these before adding or changing anything backend-related:
     theme and are unreadable in dark mode, and nothing will report it.
   - Rebranding means editing token VALUES in that stylesheet, never editing
     components to hard-code a color.
-  - Dark mode follows the OS: an inline script in the HTML entry sets the
-    `dark` class before first paint. There is no in-app switcher — if you are
-    asked for one, add a control that toggles that class on
-    `document.documentElement` and persists the choice; do not install a theming
-    library for it.
+  - Dark mode is already wired: `frontend/src/lib/theme.ts` holds the mode
+    (`getMode`/`setMode`/`watchMode`), an inline script in the HTML entry applies
+    it before first paint, and the mode toggle on the landing page cycles
+    system → light → dark. Use that module — do not add `next-themes` or a second
+    class-toggling implementation.
 - `frontend/src/lib/api.ts` — how the frontend reaches the backend (see "Xano SDK").
 - `package.json` — the `xano:*` scripts, and the `"xanosdk"` block: the pinned Xano
   Engine version and toolchain-module config.

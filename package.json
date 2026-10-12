@@ -43,7 +43,7 @@
   },
   "xanosdk": {
     "@xano/sdk": {
-      "engine": "v0.1.23"
+      "engine": "v0.1.25"
     }
   }
 }
