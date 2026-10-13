@@ -59,6 +59,18 @@
     "function:clean_timer_steps": {
       "guid": "0c9118fbc8828d3934f8adc097848c48"
     },
+    "function:delete_timer_sequence": {
+      "guid": "2fadfbf2fe3094272de8a04e963b64a7"
+    },
+    "function:log_dev_session": {
+      "guid": "5c7e471155a3424e9c9bb0056350e22c"
+    },
+    "function:save_timer_sequence": {
+      "guid": "8d5886f1c441db2cbe102aa18a2f36dc"
+    },
+    "function:use_chemistry_batch": {
+      "guid": "6058c58f2e4d04b81edcfa529be2cbb8"
+    },
     "query:Authentication|GET|auth/me": {
       "guid": "8e64176a70b122ffed0ce68ceed6b9ce"
     },
@@ -172,6 +184,15 @@
     },
     "query:lab|PUT|timer_sequences/{sequence_id}": {
       "guid": "36c762a2a08a484f8185d56225e5100e"
+    },
+    "workflow_test:key action: log a developed roll and track chemistry": {
+      "guid": "a8d0574e1c7588418d0f85fa76a4c00a"
+    },
+    "workflow_test:key action: save, edit and delete a custom timer": {
+      "guid": "17279308f4c6e2fc39fb854358f75253"
+    },
+    "workflow_test:key action: sign up and log in": {
+      "guid": "972a1ab204751cdb1cd0f32e58f10990"
     },
     "workspace": {
       "canonical": "NPuDo04x"

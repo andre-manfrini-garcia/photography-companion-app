@@ -1,8 +1,9 @@
 import { query, input, s, c, inp, ref, auth, expr, cmp, col, guard, and, or, qf } from "@xano/sdk";
 import { userTable } from "@xano-sdk/auth";
 import { films, developers, PROCESSES } from "../tables/library.js";
-import { devSessions, chemistryBatches } from "../tables/user-data.js";
-import { labApi, visibleToCaller } from "./group.js";
+import { devSessions } from "../tables/user-data.js";
+import { labApi } from "./group.js";
+import { logDevSessionFn, checkSessionRefs } from "../functions/lab.js";
 
 const sessionInput = {
   film_id: input.int({ required: true }),
@@ -42,18 +43,7 @@ const sessionRow = {
 };
 const validateSession = () =>
   [
-    s.db.query({
-      table: films,
-      where: and(expr(col("id"), "=", inp("film_id")), visibleToCaller()),
-      returnType: "exists",
-      as: "film_ok",
-    }),
-    s.precondition({ expr: expr(ref("film_ok"), "=", c.bool(true)), error_type: "notfound", error: c.text("Film not found.") }),
-    s.precondition({
-      expr: and(expr(inp("rating"), ">=", c.int(0)), expr(inp("rating"), "<=", c.int(5))),
-      error_type: "inputerror",
-      error: c.text("Rating is 0 (unrated) to 5."),
-    }),
+    ...checkSessionRefs(auth("id")),
     s.set_var("developed_at", inp("developed_at")),
     s.conditional({
       when: expr(ref("developed_at"), "=", c.null()),
@@ -75,6 +65,11 @@ export const listSessions = query({
     per_page: input.int({ default: 25 }),
   },
   stack: [
+    s.precondition({
+      expr: and(expr(inp("page"), ">=", c.int(1)), expr(inp("per_page"), ">=", c.int(1)), expr(inp("per_page"), "<=", c.int(100))),
+      error_type: "inputerror",
+      error: c.text("page starts at 1; per_page is 1 to 100."),
+    }),
     s.db.query({
       table: devSessions,
       bind: [
@@ -114,21 +109,14 @@ export const createSession = query({
   description: "Log a developed roll; batch_ids count one more roll against each chemistry batch used",
   input: { ...sessionInput, batch_ids: input.list(input.int()) },
   stack: [
-    ...validateSession(),
-    s.db.add({ table: devSessions, row: { ...sessionRow, user_id: auth("id") }, as: "session" }),
-    s.foreach({
-      as: "batch_id",
-      list: inp("batch_ids"),
-      body: [
-        s.db.increment({
-          table: chemistryBatches,
-          where: [expr(col("id"), "=", ref("batch_id")), expr(col("user_id"), "=", auth("id"))],
-          fieldName: "rolls_processed",
-          value: c.int(1),
-          returnType: "count",
-          as: "bumped",
-        }),
-      ],
+    s.function.run({
+      fn: logDevSessionFn,
+      input: {
+        user_id: auth("id"),
+        ...Object.fromEntries(Object.keys(sessionInput).map((k) => [k, inp(k)])),
+        batch_ids: inp("batch_ids"),
+      },
+      as: "session",
     }),
   ],
   response: ref("session"),

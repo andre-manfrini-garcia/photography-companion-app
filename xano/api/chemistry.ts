@@ -2,6 +2,7 @@ import { query, input, s, c, inp, ref, auth, expr, col, guard } from "@xano/sdk"
 import { userTable } from "@xano-sdk/auth";
 import { chemistryBatches, BATCH_KINDS } from "../tables/user-data.js";
 import { labApi } from "./group.js";
+import { useChemistryBatchFn } from "../functions/lab.js";
 
 const batchInput = {
   chemical: input.text({ required: true, methods: ["trim"] }),
@@ -130,20 +131,11 @@ export const useBatch = query({
   description: "Count rolls processed through a batch (negative to correct a mistake)",
   input: { batch_id: input.int({ required: true }), rolls: input.int({ default: 1 }) },
   stack: [
-    s.db.increment({
-      table: chemistryBatches,
-      where: [expr(col("id"), "=", inp("batch_id")), expr(col("user_id"), "=", auth("id"))],
-      fieldName: "rolls_processed",
-      value: inp("rolls"),
-      returnType: "count",
-      as: "changed",
+    s.function.run({
+      fn: useChemistryBatchFn,
+      input: { user_id: auth("id"), batch_id: inp("batch_id"), rolls: inp("rolls") },
+      as: "batch",
     }),
-    s.precondition({
-      expr: expr(ref("changed"), ">", c.int(0)),
-      error_type: "notfound",
-      error: c.text("Batch not found."),
-    }),
-    s.db.get({ table: chemistryBatches, fieldValue: inp("batch_id"), as: "batch" }),
   ],
   response: ref("batch"),
 });

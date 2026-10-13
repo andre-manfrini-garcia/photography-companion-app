@@ -1,7 +1,7 @@
-import { query, input, s, c, inp, ref, auth, expr, col, guard } from "@xano/sdk";
+import { query, input, s, c, inp, ref, auth, expr, col } from "@xano/sdk";
 import { userTable } from "@xano-sdk/auth";
 import { timerSequences } from "../tables/user-data.js";
-import { cleanTimerStepsFn, isTrue } from "../functions/timers.js";
+import { saveTimerSequenceFn, deleteTimerSequenceFn } from "../functions/lab.js";
 import { labApi } from "./group.js";
 
 const sequenceInput = {
@@ -9,16 +9,18 @@ const sequenceInput = {
   steps: input.json({ required: true }),
   auto_advance: input.bool({ default: false }),
 };
-const checkSequence = () =>
-  [
-    s.precondition({
-      expr: isTrue("($input.name|strlen) > 0 && ($input.name|strlen) <= 60"),
-      error_type: "inputerror",
-      error: c.text("Give the timer a name of up to 60 characters."),
-    }),
-    s.function.run({ fn: cleanTimerStepsFn, input: { steps: inp("steps") }, as: "steps" }),
-  ] as const;
-const sequenceRow = { name: inp("name"), steps: ref("steps"), auto_advance: inp("auto_advance") };
+const saveSequence = (sequenceId: ReturnType<typeof inp> | ReturnType<typeof c.int>) =>
+  s.function.run({
+    fn: saveTimerSequenceFn,
+    input: {
+      user_id: auth("id"),
+      sequence_id: sequenceId,
+      name: inp("name"),
+      steps: inp("steps"),
+      auto_advance: inp("auto_advance"),
+    },
+    as: "sequence",
+  });
 
 export const listSequences = query({
   name: "timer_sequences",
@@ -43,10 +45,7 @@ export const createSequence = query({
   apiGroup: labApi,
   auth: userTable,
   input: sequenceInput,
-  stack: [
-    ...checkSequence(),
-    s.db.add({ table: timerSequences, row: { ...sequenceRow, user_id: auth("id") }, as: "sequence" }),
-  ],
+  stack: [saveSequence(c.int(0))],
   response: ref("sequence"),
 });
 
@@ -56,12 +55,7 @@ export const updateSequence = query({
   apiGroup: labApi,
   auth: userTable,
   input: { sequence_id: input.int({ required: true }), ...sequenceInput },
-  stack: [
-    s.db.get({ table: timerSequences, fieldValue: inp("sequence_id"), as: "sequence" }),
-    ...guard.owner("sequence", "user_id", { message: "Timer not found.", errorType: "notfound" }),
-    ...checkSequence(),
-    s.db.edit({ table: timerSequences, fieldValue: inp("sequence_id"), row: sequenceRow, as: "sequence" }),
-  ],
+  stack: [saveSequence(inp("sequence_id"))],
   response: ref("sequence"),
 });
 
@@ -72,9 +66,11 @@ export const deleteSequence = query({
   auth: userTable,
   input: { sequence_id: input.int({ required: true }) },
   stack: [
-    s.db.get({ table: timerSequences, fieldValue: inp("sequence_id"), as: "sequence" }),
-    ...guard.owner("sequence", "user_id", { message: "Timer not found.", errorType: "notfound" }),
-    s.db.del({ table: timerSequences, fieldValue: inp("sequence_id") }),
+    s.function.run({
+      fn: deleteTimerSequenceFn,
+      input: { user_id: auth("id"), sequence_id: inp("sequence_id") },
+      as: "result",
+    }),
   ],
   response: { deleted: c.bool(true) },
 });

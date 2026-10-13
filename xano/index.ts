@@ -4,6 +4,8 @@ import { films, developers, recipes, processTemplates } from "./tables/library.j
 import { devSessions, chemistryBatches, userSettings, timerSequences } from "./tables/user-data.js";
 import { calcDofFn, calcReciprocityFn, calcDevTimeFn } from "./functions/calc.js";
 import { cleanTimerStepsFn } from "./functions/timers.js";
+import { labFns } from "./functions/lab.js";
+import { workflowTests } from "./tests/workflows.js";
 import { labApi } from "./api/group.js";
 import { libraryQueries } from "./api/library.js";
 import { sessionQueries } from "./api/sessions.js";
@@ -25,8 +27,9 @@ registerAuth(app, { canonical: "authn" });
 
 app
   .registerTables([films, developers, recipes, processTemplates, devSessions, chemistryBatches, userSettings, timerSequences])
-  .registerFunctions([calcDofFn, calcReciprocityFn, calcDevTimeFn, cleanTimerStepsFn])
+  .registerFunctions([calcDofFn, calcReciprocityFn, calcDevTimeFn, cleanTimerStepsFn, ...labFns])
   .registerApiGroups([labApi])
-  .registerQueries([...libraryQueries, ...sessionQueries, ...chemistryQueries, ...settingsCalcQueries, ...timerQueries]);
+  .registerQueries([...libraryQueries, ...sessionQueries, ...chemistryQueries, ...settingsCalcQueries, ...timerQueries])
+  .registerWorkflowTests(workflowTests);
 
 export default app;
