@@ -116,6 +116,10 @@ export const ROUTES = {
   "GET settings": { verb: "GET", path: "/api:darkroom-lab/settings" },
   "PUT settings": { verb: "PUT", path: "/api:darkroom-lab/settings" },
   "GET stats/films": { verb: "GET", path: "/api:darkroom-lab/stats/films" },
+  "GET timer_sequences": { verb: "GET", path: "/api:darkroom-lab/timer_sequences" },
+  "POST timer_sequences": { verb: "POST", path: "/api:darkroom-lab/timer_sequences" },
+  "DELETE timer_sequences/{sequence_id}": { verb: "DELETE", path: "/api:darkroom-lab/timer_sequences/{sequence_id}" },
+  "PUT timer_sequences/{sequence_id}": { verb: "PUT", path: "/api:darkroom-lab/timer_sequences/{sequence_id}" },
 } as const;
 
 /**
@@ -163,6 +167,10 @@ export function routePath(name: "PUT recipes/{recipe_id}", params: { "recipe_id"
 export function routePath(name: "GET settings"): string;
 export function routePath(name: "PUT settings"): string;
 export function routePath(name: "GET stats/films"): string;
+export function routePath(name: "GET timer_sequences"): string;
+export function routePath(name: "POST timer_sequences"): string;
+export function routePath(name: "DELETE timer_sequences/{sequence_id}", params: { "sequence_id": string | number }): string;
+export function routePath(name: "PUT timer_sequences/{sequence_id}", params: { "sequence_id": string | number }): string;
 
 export function routePath(name: RouteName, params?: Record<string, string | number>): string {
   // Read through a widened view: a workspace with no endpoints at all makes
@@ -425,6 +433,21 @@ export type RouteInputs = {
     default_tank_ml?: number;
   };
   "GET stats/films": {};
+  "GET timer_sequences": {};
+  "POST timer_sequences": {
+    name: string;
+    steps: unknown;
+    auto_advance?: boolean;
+  };
+  "DELETE timer_sequences/{sequence_id}": {
+    sequence_id: number;
+  };
+  "PUT timer_sequences/{sequence_id}": {
+    sequence_id: number;
+    name: string;
+    steps: unknown;
+    auto_advance?: boolean;
+  };
 };
 
 /** The path params of every realtime channel, keyed exactly like CHANNELS. */

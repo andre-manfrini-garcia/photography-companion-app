@@ -22,6 +22,7 @@ export function RunTimer({
   opts,
   precise = false,
   addSteps = [15, 30, 60],
+  readyHint = "Pour in, then tap Start.",
 }: {
   state: TimerState;
   setState: (t: TimerState) => void;
@@ -29,6 +30,8 @@ export function RunTimer({
   /** Show tenths (enlarger exposures) instead of m:ss. */
   precise?: boolean;
   addSteps?: number[];
+  /** Shown while a step waits for Start after the previous one ended. */
+  readyHint?: string;
 }) {
   const now = useTimerDriver(state, setState, opts);
   const step = state.steps[state.index];
@@ -83,7 +86,7 @@ export function RunTimer({
           </div>
         )}
         {!done && state.phase === "ready" && state.index > 0 && (
-          <p className="text-muted-foreground mt-3 text-sm">Pour in, then tap Start.</p>
+          <p className="text-muted-foreground mt-3 text-sm">{readyHint}</p>
         )}
       </div>
 

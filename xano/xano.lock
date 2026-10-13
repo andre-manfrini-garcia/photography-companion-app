@@ -35,6 +35,9 @@
     "dbo:recipes": {
       "guid": "3cdb90b2635660f00b3b5a27b59d261f"
     },
+    "dbo:timer_sequences": {
+      "guid": "9a4e2500c75004198f3e3be3ceb6208d"
+    },
     "dbo:user": {
       "guid": "efb558104909137dac95907814c26051"
     },
@@ -52,6 +55,9 @@
     },
     "function:calc_reciprocity": {
       "guid": "e3a8b93d8713af33dfb89b891cd263b9"
+    },
+    "function:clean_timer_steps": {
+      "guid": "0c9118fbc8828d3934f8adc097848c48"
     },
     "query:Authentication|GET|auth/me": {
       "guid": "8e64176a70b122ffed0ce68ceed6b9ce"
@@ -80,6 +86,9 @@
     "query:lab|DELETE|recipes/{recipe_id}": {
       "guid": "8d573b298b82d703df91b9e0b401983e"
     },
+    "query:lab|DELETE|timer_sequences/{sequence_id}": {
+      "guid": "b6c01e7bafe746bd219da319b8add9a8"
+    },
     "query:lab|GET|chemistry_batches": {
       "guid": "9ca86926c4669aaeaa43d19782768512"
     },
@@ -103,6 +112,9 @@
     },
     "query:lab|GET|stats/films": {
       "guid": "6ac7d8370a8546889473b4a226df1b12"
+    },
+    "query:lab|GET|timer_sequences": {
+      "guid": "b5f2a178a399a5c98f2454643b04f5a5"
     },
     "query:lab|POST|calc/dev_time": {
       "guid": "033595c911c48bfcf7fa66e00cbc3f1b"
@@ -134,6 +146,9 @@
     "query:lab|POST|recipes": {
       "guid": "08b7a4b9872b7bc05ea36799023a7aef"
     },
+    "query:lab|POST|timer_sequences": {
+      "guid": "82ceee600c335716510ade60f3fb1c2e"
+    },
     "query:lab|PUT|chemistry_batches/{batch_id}": {
       "guid": "b1e865449715b57742c493df0fe7e017"
     },
@@ -154,6 +169,9 @@
     },
     "query:lab|PUT|settings": {
       "guid": "7981d0c051835d5f8b64b561f521c78b"
+    },
+    "query:lab|PUT|timer_sequences/{sequence_id}": {
+      "guid": "36c762a2a08a484f8185d56225e5100e"
     },
     "workspace": {
       "canonical": "NPuDo04x"

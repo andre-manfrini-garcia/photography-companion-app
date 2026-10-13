@@ -81,3 +81,18 @@ export const userSettings = table({
   },
   index: [{ type: "unique", fields: [{ name: "user_id" }] }],
 });
+
+export const timerSequences = table({
+  name: "timer_sequences",
+  description: "A user's own darkroom timers: named steps run one after another",
+  schema: {
+    user_id: f.tableRef(userTable, { required: true }),
+    name: f.text({ required: true, methods: ["trim"] }),
+    steps: f.json({
+      description:
+        "[{ key, name, duration_sec, agitation_initial_sec, agitation_interval_sec, agitation_duration_sec, is_dev }]",
+    }),
+    auto_advance: f.bool({ default: false, description: "Roll into the next step on its own instead of waiting for a tap" }),
+  },
+  index: [{ type: "btree", fields: [{ name: "user_id" }] }],
+});

@@ -17,8 +17,9 @@
     "xano:test": "xanosdk test run-all"
   },
   "dependencies": {
+    "@fontsource/ibm-plex-mono": "^5.3.0",
     "@xano-sdk/auth": "^1.0.1",
-    "@xano/sdk": ">=1.0.7 <2.0.0",
+    "@xano/sdk": ">=1.0.9 <2.0.0",
     "class-variance-authority": "^0.7.1",
     "cn": "^0.4.0",
     "lucide-react": "^0.475.0",

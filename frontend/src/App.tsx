@@ -9,6 +9,7 @@ import { useApp } from "@/lib/app-context";
 import { login, signup, XANO_HOST } from "@/lib/api";
 import DevelopPage from "@/pages/develop";
 import CalculatorsPage from "@/pages/calculators";
+import TimerPage from "@/pages/timer";
 import LibraryPage from "@/pages/library";
 import LogPage from "@/pages/log";
 import SettingsPage from "@/pages/settings";
@@ -28,8 +29,9 @@ export default function App() {
 
   return (
     <>
-      <main className="mx-auto max-w-2xl px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-28">
+      <main className="mx-auto max-w-2xl px-4 pb-28">
         {route.tab === "develop" && <DevelopPage rest={route.rest} />}
+        {route.tab === "timer" && <TimerPage />}
         {route.tab === "calculators" && <CalculatorsPage rest={route.rest} />}
         {route.tab === "library" && <LibraryPage rest={route.rest} />}
         {route.tab === "log" && <LogPage />}

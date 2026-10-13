@@ -6,6 +6,9 @@
 /* Map the tokens below into Tailwind's theme so `bg-primary` and friends
    resolve. Tailwind v4 does this in CSS; there is no tailwind.config.js. */
 @theme inline {
+  /* The whole UI is set in a monospace face for an analog, darkroom-label feel. */
+  --font-sans: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);

@@ -5,9 +5,9 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
-import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Empty, ErrorNote, Field, NumberInput, PageHeader, Segmented, errMsg, go } from "@/components/lab";
+import { AgitationFields, Empty, ErrorNote, Field, NumberInput, PageHeader, Segmented, go } from "@/components/lab";
+import { EditDialog } from "@/components/edit-dialog";
 import { useLoad } from "@/lib/app-context";
 import {
   createDeveloperApi,
@@ -99,76 +99,6 @@ function SearchBar({ value, onChange, onAdd, addLabel }: { value: string; onChan
 }
 
 /** Edit dialog shell with save/delete and an error line. */
-function EditDialog({
-  title,
-  open,
-  onClose,
-  onSave,
-  onDelete,
-  readOnly,
-  onDuplicate,
-  children,
-}: {
-  title: string;
-  open: boolean;
-  onClose: () => void;
-  onSave: () => Promise<void>;
-  onDelete?: () => Promise<void>;
-  readOnly?: boolean;
-  onDuplicate?: () => void;
-  children: ReactNode;
-}) {
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const run = async (fn: () => Promise<void>) => {
-    setBusy(true);
-    setError(null);
-    try {
-      await fn();
-      onClose();
-    } catch (e) {
-      setError(errMsg(e));
-    } finally {
-      setBusy(false);
-    }
-  };
-  return (
-    <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="max-h-[90dvh] overflow-y-auto">
-        <DialogHeader>
-          <DialogTitle>{title}</DialogTitle>
-        </DialogHeader>
-        <fieldset disabled={readOnly} className="grid gap-4">
-          {children}
-        </fieldset>
-        <ErrorNote>{error}</ErrorNote>
-        <DialogFooter className="gap-2">
-          {readOnly ? (
-            <>
-              {onDuplicate && (
-                <Button className="h-12" onClick={onDuplicate}>
-                  <Copy /> Duplicate to edit
-                </Button>
-              )}
-            </>
-          ) : (
-            <>
-              {onDelete && (
-                <Button variant="destructive" className="h-12" disabled={busy} onClick={() => void run(onDelete)}>
-                  <Trash2 /> Delete
-                </Button>
-              )}
-              <Button className="h-12" disabled={busy} onClick={() => void run(onSave)}>
-                Save
-              </Button>
-            </>
-          )}
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
-  );
-}
-
 // ───────────────────────── films ─────────────────────────
 
 const blankFilm: FilmInput = {
@@ -600,38 +530,6 @@ function RecipeForm({
         <Textarea rows={2} value={form.notes ?? ""} onChange={(e) => set({ notes: e.target.value })} />
       </Field>
     </>
-  );
-}
-
-function AgitationFields({
-  initial,
-  interval,
-  duration,
-  onChange,
-}: {
-  initial: number;
-  interval: number;
-  duration: number;
-  onChange: (a: { agitation_initial_sec: number; agitation_interval_sec: number; agitation_duration_sec: number }) => void;
-}) {
-  const emit = (patch: Partial<{ i: number; e: number; d: number }>) =>
-    onChange({
-      agitation_initial_sec: patch.i ?? initial,
-      agitation_interval_sec: patch.e ?? interval,
-      agitation_duration_sec: patch.d ?? duration,
-    });
-  return (
-    <div className="grid grid-cols-3 gap-3">
-      <Field label="First (s)" hint="-1 = whole step">
-        <NumberInput value={initial} onChange={(i) => emit({ i: Math.round(i) })} />
-      </Field>
-      <Field label="Every (s)">
-        <NumberInput value={interval} onChange={(e) => emit({ e: Math.round(e) })} />
-      </Field>
-      <Field label="For (s)">
-        <NumberInput value={duration} onChange={(d) => emit({ d: Math.round(d) })} />
-      </Field>
-    </div>
   );
 }
 

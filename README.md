@@ -219,7 +219,7 @@ None of these ship with the scaffold. Install one only when you need it — an
 add-on you never register is weight in `package.json` for nothing.
 
 <!-- BEGIN:xanosdk-built-with -->
-<!-- xanosdk 1.0.7 — generated; edits inside this block are overwritten -->
+<!-- xanosdk 1.0.9 — generated; edits inside this block are overwritten -->
 
 ## Built with
 

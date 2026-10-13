@@ -1,7 +1,7 @@
 # full-stack-photography
 
 <!-- BEGIN:xanosdk-agent-rules -->
-<!-- xanosdk 1.0.7 — generated; edits inside this block are overwritten -->
+<!-- xanosdk 1.0.9 — generated; edits inside this block are overwritten -->
 
 ## Working in this Xano SDK project
 

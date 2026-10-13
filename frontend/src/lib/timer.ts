@@ -8,6 +8,27 @@ import { useEffect, useRef, useState } from "react";
 import type { TemplateStep } from "@/lib/api";
 import { cue, keepAwake } from "@/lib/cues";
 
+/** Where each kind of timer keeps its state, and the screen that runs it. */
+export const DEV_RUN_KEY = "lab.activeRun";
+export const CUSTOM_TIMER_KEY = "lab.customTimer";
+const PERSISTED = [
+  { key: DEV_RUN_KEY, path: "develop/run" },
+  { key: CUSTOM_TIMER_KEY, path: "timer" },
+] as const;
+
+/** The running or paused timer, if any, read from where its screen persisted it. */
+export function runningTimer(): { timer: TimerState; path: string } | null {
+  for (const { key, path } of PERSISTED) {
+    try {
+      const timer = (JSON.parse(localStorage.getItem(key) ?? "null") as { timer?: TimerState } | null)?.timer;
+      if (timer && (timer.phase === "running" || timer.phase === "paused")) return { timer, path };
+    } catch {
+      // unreadable: ignore
+    }
+  }
+  return null;
+}
+
 export type TimerPhase = "ready" | "running" | "paused" | "done";
 
 export type TimerState = {
@@ -22,10 +43,13 @@ export type TimerState = {
   plannedSec: number[];
   /** Seconds actually run per step (filled when a step ends). */
   actualSec: number[];
+  /** Start the next step as soon as one ends, instead of waiting for Start. */
+  autoAdvance?: boolean;
 };
 
-export function newTimer(steps: TemplateStep[]): TimerState {
+export function newTimer(steps: TemplateStep[], autoAdvance = false): TimerState {
   return {
+    autoAdvance,
     steps,
     index: 0,
     phase: "ready",
@@ -62,13 +86,14 @@ function finishStep(t: TimerState, now: number): TimerState {
   const actual = [...t.actualSec];
   actual[t.index] = Math.round(elapsedSec(t, now) * 10) / 10;
   const last = t.index >= t.steps.length - 1;
+  const roll = !last && !!t.autoAdvance;
   return {
     ...t,
     actualSec: actual,
     index: last ? t.index : t.index + 1,
-    phase: last ? "done" : "ready",
+    phase: last ? "done" : roll ? "running" : "ready",
     elapsedMs: 0,
-    runStartedAt: null,
+    runStartedAt: roll ? now : null,
   };
 }
 

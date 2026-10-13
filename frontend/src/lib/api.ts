@@ -15,6 +15,7 @@ import type { listFilms, listDevelopers, listRecipes, listTemplates } from "../.
 import type { listSessions, filmStats, createSession } from "../../../xano/api/sessions.js";
 import type { listBatches, createBatch } from "../../../xano/api/chemistry.js";
 import type { saveSettings, reciprocityQuery, dofQuery, devTimeQuery } from "../../../xano/api/settings-calc.js";
+import type { listSequences } from "../../../xano/api/timers.js";
 import { ROUTES, routePath, type RouteInputs, type RouteName } from "../../../xano/routes.gen.js";
 
 // Types the global the deploy injects, for every file in the project: the
@@ -102,6 +103,7 @@ export type DevTimeResult = Override<
   { adjusted_time_sec: number; temp_factor: number; push_stops: number; push_factor: number; warnings: string[] }
 >;
 export type CreatedSession = InferResponse<typeof createSession>;
+export type TimerSequence = Override<InferResponse<typeof listSequences>[number], { steps: TemplateStep[] }>;
 
 export type FilmInput = RouteInputs["POST films"];
 export type DeveloperInput = RouteInputs["POST developers"];
@@ -110,6 +112,7 @@ export type TemplateInput = Override<RouteInputs["POST process_templates"], { st
 export type SessionInput = RouteInputs["POST dev_sessions"];
 export type BatchInput = RouteInputs["POST chemistry_batches"];
 export type SettingsInput = RouteInputs["PUT settings"];
+export type SequenceInput = Override<RouteInputs["POST timer_sequences"], { steps: TemplateStep[] }>;
 
 // ───────────────────────── transport ─────────────────────────
 
@@ -257,6 +260,15 @@ export const deleteBatchApi = (batch_id: number) =>
 
 export const getSettingsApi = () => cachedGet<Settings>("GET settings");
 export const saveSettingsApi = (body: SettingsInput) => call<Settings>("PUT settings", body);
+
+// ───────────────────────── custom timers ─────────────────────────
+
+export const listSequencesApi = () => cachedGet<TimerSequence[]>("GET timer_sequences");
+export const createSequenceApi = (body: SequenceInput) => call<TimerSequence>("POST timer_sequences", body);
+export const updateSequenceApi = (sequence_id: number, body: SequenceInput) =>
+  call<TimerSequence>("PUT timer_sequences/{sequence_id}", body, { sequence_id });
+export const deleteSequenceApi = (sequence_id: number) =>
+  call<unknown>("DELETE timer_sequences/{sequence_id}", undefined, { sequence_id });
 
 // ───────────────────────── calculators ─────────────────────────
 

@@ -30,7 +30,7 @@ import {
 } from "@/lib/api";
 import { devTimeOffline } from "@/lib/calc";
 import { cToF, fToC, mmss, parseDuration, processLabel, round, stops, temp } from "@/lib/format";
-import { newTimer, type TimerState } from "@/lib/timer";
+import { DEV_RUN_KEY, newTimer, type TimerState } from "@/lib/timer";
 
 // ───────────────────────── active run (survives reloads) ─────────────────────────
 
@@ -51,19 +51,18 @@ type RunMeta = {
 };
 type ActiveRun = { timer: TimerState; meta: RunMeta };
 
-const RUN_KEY = "lab.activeRun";
 const PENDING_KEY = "lab.pendingSessions";
 
 function loadRun(): ActiveRun | null {
   try {
-    return JSON.parse(localStorage.getItem(RUN_KEY) ?? "null") as ActiveRun | null;
+    return JSON.parse(localStorage.getItem(DEV_RUN_KEY) ?? "null") as ActiveRun | null;
   } catch {
     return null;
   }
 }
 function saveRun(run: ActiveRun | null) {
-  if (run) localStorage.setItem(RUN_KEY, JSON.stringify(run));
-  else localStorage.removeItem(RUN_KEY);
+  if (run) localStorage.setItem(DEV_RUN_KEY, JSON.stringify(run));
+  else localStorage.removeItem(DEV_RUN_KEY);
 }
 
 /** Sessions saved while offline wait here and are sent on the next visit to Develop. */
