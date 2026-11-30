@@ -167,7 +167,7 @@ function EditSession({ session, onClose, onSaved }: { session: DevSession; onClo
     film_id: session.film_id,
     recipe_id: session.recipe_id,
     developer_id: session.developer_id,
-    process: session.process,
+    process: session.process || "bw",
     roll_label: session.roll_label,
     format: session.format,
     frames: session.frames,

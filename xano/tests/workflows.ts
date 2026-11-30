@@ -131,8 +131,8 @@ export const logRollTest = workflowTest({
     s.expect.to_not_be_null({ expr: ref("session.developed_at") }),
     s.db.get({ table: chemistryBatches, fieldValue: ref("mine.id"), as: "mine_after" }),
     s.db.get({ table: chemistryBatches, fieldValue: ref("theirs.id"), as: "theirs_after" }),
-    s.expect.to_equal({ expr: ref("mine_after.rolls_processed"), value: c.int(1) }),
-    s.expect.to_equal({ expr: ref("theirs_after.rolls_processed"), value: c.int(0) }),
+    s.expect.to_equal({ expr: ref("mine_after.rolls_processed", { safe: true }), value: c.int(1) }),
+    s.expect.to_equal({ expr: ref("theirs_after.rolls_processed", { safe: true }), value: c.int(0) }),
     s.function.call({
       fn: useChemistryBatchFn,
       input: { user_id: ref("cleo.user_id"), batch_id: ref("mine.id"), rolls: c.int(2) },

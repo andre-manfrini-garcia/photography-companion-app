@@ -1,7 +1,7 @@
 import { query, input, s, c, inp, ref, auth, expr, col, guard } from "@xano/sdk";
 import { userTable } from "@xano-sdk/auth";
 import { chemistryBatches, BATCH_KINDS } from "../tables/user-data.js";
-import { labApi } from "./group.js";
+import { labApi, keepIfOmitted } from "./group.js";
 import { useChemistryBatchFn } from "../functions/lab.js";
 
 const batchInput = {
@@ -113,12 +113,17 @@ export const updateBatch = query({
   verb: "PUT",
   apiGroup: labApi,
   auth: userTable,
-  input: { batch_id: input.int({ required: true }), ...batchInput },
+  input: { batch_id: input.int({ required: true }), ...batchInput, notes: input.text({ nullable: true }) },
   stack: [
     s.db.get({ table: chemistryBatches, fieldValue: inp("batch_id"), as: "batch" }),
     ...guard.owner("batch", "user_id", { message: "Batch not found.", errorType: "notfound" }),
     ...defaultMixedAt(),
-    s.db.edit({ table: chemistryBatches, fieldValue: inp("batch_id"), row: batchRow, as: "batch" }),
+    s.db.edit({
+      table: chemistryBatches,
+      fieldValue: inp("batch_id"),
+      row: { ...batchRow, notes: keepIfOmitted("notes", "batch") },
+      as: "batch",
+    }),
   ],
   response: ref("batch"),
 });

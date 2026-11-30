@@ -123,7 +123,7 @@ function Films() {
     setEditing({
       id: f.id,
       owner: f.owner_id,
-      form: { ...f, formats: f.formats, reciprocity_table: f.reciprocity_table ?? [] },
+      form: { ...f, process: f.process || "bw", formats: f.formats, reciprocity_table: f.reciprocity_table ?? [] },
     });
 
   return (
@@ -251,7 +251,7 @@ function Developers() {
   const [q, setQ] = useState("");
   const [editing, setEditing] = useState<{ id: number; owner: number; form: DeveloperInput } | null>(null);
   const shown = (devs.data ?? []).filter((d) => `${d.manufacturer} ${d.name}`.toLowerCase().includes(q.toLowerCase()));
-  const open = (d: Developer) => setEditing({ id: d.id, owner: d.owner_id, form: { ...d } });
+  const open = (d: Developer) => setEditing({ id: d.id, owner: d.owner_id, form: { ...d, process: d.process || "bw" } });
 
   return (
     <>
@@ -544,7 +544,7 @@ function Templates() {
     return g;
   }, [templates.data]);
   const open = (t: ProcessTemplate) =>
-    setEditing({ id: t.id, owner: t.owner_id, form: { name: t.name, process: t.process, steps: t.steps, is_default: t.is_default } });
+    setEditing({ id: t.id, owner: t.owner_id, form: { name: t.name, process: t.process || "bw", steps: t.steps, is_default: t.is_default } });
 
   return (
     <>

@@ -287,7 +287,7 @@ function Setup({ recipeId }: { recipeId: number }) {
   const [override, setOverride] = useState("");
 
   const film = films.data?.find((f) => f.id === (recipe?.film_id ?? filmId));
-  const process: Process = recipe?.process ?? film?.process ?? "bw";
+  const process: Process = recipe?.process || film?.process || "bw";
   const base = recipe?.time_sec ?? parseDuration(baseText) ?? 0;
   const rTemp = recipe?.temp_c ?? recipeTemp;
   const rEi = recipe?.ei ?? recipeEi;

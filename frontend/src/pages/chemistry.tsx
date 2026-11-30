@@ -118,7 +118,7 @@ export default function Chemistry() {
                     id: b.id,
                     form: {
                       chemical: b.chemical,
-                      kind: b.kind,
+                      kind: b.kind || "other",
                       developer_id: b.developer_id,
                       mixed_at: b.mixed_at,
                       volume_ml: b.volume_ml,

@@ -2,7 +2,7 @@ import { query, input, s, c, inp, ref, auth, expr, cmp, col, guard, and } from "
 import { userTable } from "@xano-sdk/auth";
 import { films, developers, recipes, processTemplates, PROCESSES } from "../tables/library.js";
 import { devSessions } from "../tables/user-data.js";
-import { labApi, visibleToCaller, READ_ONLY } from "./group.js";
+import { labApi, visibleToCaller, READ_ONLY, keepIfOmitted } from "./group.js";
 
 const visibleRow = (tbl: typeof films | typeof developers | typeof recipes | typeof processTemplates, idInput: string, label: string, as: string) =>
   [
@@ -86,11 +86,31 @@ export const updateFilm = query({
   verb: "PUT",
   apiGroup: labApi,
   auth: userTable,
-  input: { film_id: input.int({ required: true }), ...filmInput },
+  input: {
+    film_id: input.int({ required: true }),
+    ...filmInput,
+    manufacturer: input.text({ methods: ["trim"], nullable: true }),
+    formats: input.list(input.text(), { nullable: true }),
+    reciprocity_table: input.json({ nullable: true }),
+    reciprocity_notes: input.text({ nullable: true }),
+    notes: input.text({ nullable: true }),
+  },
   stack: [
     s.db.get({ table: films, fieldValue: inp("film_id"), as: "film" }),
     ...guard.owner("film", "owner_id", { message: READ_ONLY, missingMessage: "Film not found." }),
-    s.db.edit({ table: films, fieldValue: inp("film_id"), row: filmRow, as: "film" }),
+    s.db.edit({
+      table: films,
+      fieldValue: inp("film_id"),
+      row: {
+        ...filmRow,
+        manufacturer: keepIfOmitted("manufacturer", "film"),
+        formats: keepIfOmitted("formats", "film"),
+        reciprocity_table: keepIfOmitted("reciprocity_table", "film"),
+        reciprocity_notes: keepIfOmitted("reciprocity_notes", "film"),
+        notes: keepIfOmitted("notes", "film"),
+      },
+      as: "film",
+    }),
   ],
   response: ref("film"),
 });
@@ -174,11 +194,27 @@ export const updateDeveloper = query({
   verb: "PUT",
   apiGroup: labApi,
   auth: userTable,
-  input: { developer_id: input.int({ required: true }), ...developerInput },
+  input: {
+    developer_id: input.int({ required: true }),
+    ...developerInput,
+    manufacturer: input.text({ methods: ["trim"], nullable: true }),
+    dilutions: input.list(input.text(), { nullable: true }),
+    notes: input.text({ nullable: true }),
+  },
   stack: [
     s.db.get({ table: developers, fieldValue: inp("developer_id"), as: "developer" }),
     ...guard.owner("developer", "owner_id", { message: READ_ONLY, missingMessage: "Developer not found." }),
-    s.db.edit({ table: developers, fieldValue: inp("developer_id"), row: developerRow, as: "developer" }),
+    s.db.edit({
+      table: developers,
+      fieldValue: inp("developer_id"),
+      row: {
+        ...developerRow,
+        manufacturer: keepIfOmitted("manufacturer", "developer"),
+        dilutions: keepIfOmitted("dilutions", "developer"),
+        notes: keepIfOmitted("notes", "developer"),
+      },
+      as: "developer",
+    }),
   ],
   response: ref("developer"),
 });
@@ -243,6 +279,7 @@ const recipeRefsValid = () =>
       error: c.text("Developer time must be greater than 0."),
     }),
     s.db.get({ table: films, fieldValue: inp("film_id"), as: "film_row" }),
+    guard.found("film_row", { message: "Film not found." }),
   ] as const;
 
 export const listRecipes = query({
@@ -299,12 +336,28 @@ export const updateRecipe = query({
   verb: "PUT",
   apiGroup: labApi,
   auth: userTable,
-  input: { recipe_id: input.int({ required: true }), ...recipeInput },
+  input: {
+    recipe_id: input.int({ required: true }),
+    ...recipeInput,
+    dilution: input.text({ methods: ["trim"], nullable: true }),
+    agitation: input.text({ nullable: true }),
+    notes: input.text({ nullable: true }),
+  },
   stack: [
     s.db.get({ table: recipes, fieldValue: inp("recipe_id"), as: "recipe" }),
     ...guard.owner("recipe", "owner_id", { message: READ_ONLY, missingMessage: "Recipe not found." }),
     ...recipeRefsValid(),
-    s.db.edit({ table: recipes, fieldValue: inp("recipe_id"), row: recipeRow, as: "recipe" }),
+    s.db.edit({
+      table: recipes,
+      fieldValue: inp("recipe_id"),
+      row: {
+        ...recipeRow,
+        dilution: keepIfOmitted("dilution", "recipe"),
+        agitation: keepIfOmitted("agitation", "recipe"),
+        notes: keepIfOmitted("notes", "recipe"),
+      },
+      as: "recipe",
+    }),
   ],
   response: ref("recipe"),
 });

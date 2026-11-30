@@ -4,10 +4,10 @@
  * Plain data plus one interpolator, and the request input types of every
  * endpoint, channel and message. The core sections import nothing; the only
  * imports are the packages an installed module's block declares, never the
- * SDK itself. So a frontend gets the typed path/verb (and socket) contract
+ * SDK itself. So a frontend gets the typed path/verb (socket and MCP) contract
  * without pulling the SDK runtime into its bundle. Regenerate after changing an
- * endpoint's name, verb, api group or inputs, or a realtime server's, channel's
- * or message's name or inputs.
+ * endpoint's name, verb, api group or inputs, a realtime server's, channel's
+ * or message's name or inputs, or an MCP server's name.
  */
 
 /**
@@ -186,6 +186,97 @@ export function routePath(name: RouteName, params?: Record<string, string | numb
 }
 
 /**
+ * An endpoint's absolute URL: the backend's base URL + `path` (what
+ * `routePath` returns). Fetch this, not a bare `routePath`: on a published
+ * static site a `/api:` path is the site's own, and it answers with its
+ * `index.html`.
+ *
+ *   fetch(routeUrl(routePath("GET notes/{id}", { id })))
+ *
+ * The base is `baseUrl` when given, else `XANO_HOST`, which every static
+ * publish injects as `window.XANO_HOST`. With neither (a dev server that
+ * proxies `/api:` to the backend), `path` is returned unchanged. A
+ * `/tenant/<name>` base keeps its prefix. An absolute `path` is returned as is.
+ */
+export function routeUrl(path: string, baseUrl?: string): string {
+  if (/^[a-z][a-z0-9+.-]*:\/\//i.test(path)) return path;
+  const injected = (globalThis as { XANO_HOST?: unknown }).XANO_HOST;
+  const base = (baseUrl ?? (typeof injected === "string" ? injected : "")).trim().replace(/\/+$/, "");
+  return base === "" ? path : base + (path.startsWith("/") ? path : `/${path}`);
+}
+
+/**
+ * The GET query string for a route's inputs, without the leading "?" —
+ * `routePath(name, params) + "?" + routeQuery(name, input)`. The same encoding
+ * as the SDK's `query.toSearchParams`, inlined so a frontend needs no SDK
+ * import: a list of scalars sends `k[]=a&k[]=b`, an object `k[sub]=v`, a list
+ * of objects `k[0][sub]=v`, a list holding a list one JSON value; `null`,
+ * `undefined` and an empty list or object are left out. The route's `{param}`
+ * inputs are dropped — they ride in the path. Throws on a value with no
+ * query-string form (a non-finite number, a non-plain object, a cycle).
+ */
+export function routeQuery<N extends RouteName>(
+  name: N,
+  input: N extends keyof RouteInputs ? RouteInputs[N] : Record<string, unknown>,
+): string {
+  const route = own(ROUTES as Record<string, { verb: string; path: string }>, name as string);
+  if (route === undefined) throw new Error(`routeQuery: unknown route "${String(name)}".`);
+  if (input === null || typeof input !== "object" || Array.isArray(input)) {
+    throw new TypeError(`routeQuery("${String(name)}") takes the inputs as a { name: value } record.`);
+  }
+  const pathParams = new Set((route.path.match(/\{[^}]+\}/g) ?? []).map((p) => p.slice(1, -1)));
+  const pairs: string[] = [];
+  // The containers on the path to the value being encoded: a value holding one is a cycle.
+  const ancestors: unknown[] = [];
+  // application/x-www-form-urlencoded, byte for byte what URLSearchParams writes.
+  const form = (s: string): string =>
+    encodeURIComponent(s).replace(/%20/g, "+").replace(/[!'()~]/g, (ch) => `%${ch.charCodeAt(0).toString(16).toUpperCase()}`);
+  const fail = (path: string, why: string): never => {
+    throw new TypeError(`routeQuery: param "${path}" ${why}`);
+  };
+  const isScalar = (v: unknown): v is string | number | boolean =>
+    typeof v === "string" || typeof v === "number" || typeof v === "boolean";
+  const encode = (path: string, value: unknown, out: string[]): boolean => {
+    if (value === null || value === undefined) return false;
+    if (isScalar(value)) {
+      if (typeof value === "number" && !Number.isFinite(value)) fail(path, `is ${value} — not a finite value`);
+      out.push(`${form(path)}=${form(String(value))}`);
+      return true;
+    }
+    const proto: unknown = typeof value === "object" ? Object.getPrototypeOf(value) : 0;
+    if (path !== "" && !Array.isArray(value) && proto !== Object.prototype && proto !== null) {
+      fail(path, "is not a scalar, list or plain object");
+    }
+    if (ancestors.includes(value)) fail(path, "contains itself — a cycle has no query-string encoding");
+    ancestors.push(value);
+    let sent = false;
+    if (Array.isArray(value) && value.some(Array.isArray)) {
+      value.forEach((item: unknown, index) => encode(`${path}[${index}]`, item, []));
+      out.push(`${form(path)}=${form(JSON.stringify(value))}`);
+      sent = true;
+    } else if (Array.isArray(value)) {
+      const plain = value.every(isScalar);
+      value.forEach((item: unknown, index) => {
+        if (!encode(`${path}[${plain ? "" : index}]`, item, out)) {
+          fail(`${path}[${index}]`, `is ${item === null || item === undefined ? String(item) : "empty"}: a list item that sends nothing would move every later one up. Remove it, or give it a value`);
+        }
+        sent = true;
+      });
+    } else {
+      for (const [key, member] of Object.entries(value as Record<string, unknown>)) {
+        if (path === "" && pathParams.has(key)) continue;
+        if (key === "" || /[[\]]/.test(key)) fail(path !== "" ? `${path}[${key}]` : key, "is empty or holds `[`/`]` — a query string cannot carry that name");
+        if (encode(path !== "" ? `${path}[${key}]` : key, member, out)) sent = true;
+      }
+    }
+    ancestors.pop();
+    return sent;
+  };
+  encode("", input, pairs);
+  return pairs.join("&");
+}
+
+/**
  * The request body/query inputs of every endpoint, keyed exactly like ROUTES.
  * Path params are inputs too, so they appear here as well as in routePath().
  * Matches InferInput<typeof def>, except that a database-link input appears as
@@ -254,7 +345,7 @@ export type RouteInputs = {
     capacity_rolls?: number;
     shelf_life_days?: number;
     time_comp_pct_per_roll?: number;
-    notes?: string;
+    notes?: string | null;
     retired?: boolean;
   };
   "POST chemistry_batches/{batch_id}/use": {
@@ -296,16 +387,16 @@ export type RouteInputs = {
     recipe_id?: number;
     developer_id?: number;
     process?: "bw" | "c41" | "e6";
-    roll_label?: string;
-    format?: string;
+    roll_label?: string | null;
+    format?: string | null;
     frames?: number;
-    camera?: string;
+    camera?: string | null;
     ei?: number;
-    dilution?: string;
+    dilution?: string | null;
     temp_c?: number;
     dev_time_sec?: number;
     steps_log?: unknown;
-    notes?: string;
+    notes?: string | null;
     rating?: number;
     developed_at?: number | null;
   };
@@ -328,13 +419,13 @@ export type RouteInputs = {
   "PUT developers/{developer_id}": {
     developer_id: number;
     name: string;
-    manufacturer?: string;
+    manufacturer?: string | null;
     process?: "bw" | "c41" | "e6";
-    dilutions?: string[];
+    dilutions?: string[] | null;
     one_shot?: boolean;
     capacity_rolls_per_liter?: number;
     shelf_life_days?: number;
-    notes?: string;
+    notes?: string | null;
   };
   "GET films": {
     process?: string;
@@ -358,15 +449,15 @@ export type RouteInputs = {
   "PUT films/{film_id}": {
     film_id: number;
     name: string;
-    manufacturer?: string;
+    manufacturer?: string | null;
     process?: "bw" | "c41" | "e6";
     iso?: number;
-    formats?: string[];
+    formats?: string[] | null;
     reciprocity_p?: number;
     reciprocity_threshold_sec?: number;
     reciprocity_table?: unknown;
-    reciprocity_notes?: string;
-    notes?: string;
+    reciprocity_notes?: string | null;
+    notes?: string | null;
   };
   "GET process_templates": {
     process?: string;
@@ -412,15 +503,15 @@ export type RouteInputs = {
     recipe_id: number;
     film_id: number;
     developer_id: number;
-    dilution?: string;
+    dilution?: string | null;
     ei?: number;
     temp_c?: number;
     time_sec: number;
-    agitation?: string;
+    agitation?: string | null;
     agitation_initial_sec?: number;
     agitation_interval_sec?: number;
     agitation_duration_sec?: number;
-    notes?: string;
+    notes?: string | null;
   };
   "GET settings": {};
   "PUT settings": {

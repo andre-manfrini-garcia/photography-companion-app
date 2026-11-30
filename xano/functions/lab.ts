@@ -282,6 +282,7 @@ export const useChemistryBatchFn = defineFunction({
       error: c.text("Batch not found."),
     }),
     s.db.get({ table: chemistryBatches, fieldValue: inp("batch_id"), as: "batch" }),
+    guard.found("batch", { message: "Batch not found." }),
     s.conditional({
       when: expr(ref("batch.rolls_processed"), "<", c.int(0)),
       then: [s.db.patch({ table: chemistryBatches, fieldValue: inp("batch_id"), data: obj({ rolls_processed: c.int(0) }), as: "batch" })],

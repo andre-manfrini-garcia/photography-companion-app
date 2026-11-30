@@ -60,9 +60,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const adoptSettings = useCallback((s: Settings) => {
     const next: Prefs = {
-      theme: s.theme,
-      darkroom_brightness: s.darkroom_brightness,
-      temp_unit: s.temp_unit,
+      theme: s.theme || "dark",
+      darkroom_brightness: s.darkroom_brightness || "medium",
+      temp_unit: s.temp_unit || "c",
       sound: s.sound,
       vibration: s.vibration,
       keep_awake: s.keep_awake,

@@ -2,7 +2,7 @@ import { query, input, s, c, inp, ref, auth, expr, cmp, col, guard, and, or, qf 
 import { userTable } from "@xano-sdk/auth";
 import { films, developers, PROCESSES } from "../tables/library.js";
 import { devSessions } from "../tables/user-data.js";
-import { labApi } from "./group.js";
+import { labApi, keepIfOmitted } from "./group.js";
 import { logDevSessionFn, checkSessionRefs } from "../functions/lab.js";
 
 const sessionInput = {
@@ -127,12 +127,34 @@ export const updateSession = query({
   verb: "PUT",
   apiGroup: labApi,
   auth: userTable,
-  input: { session_id: input.int({ required: true }), ...sessionInput },
+  input: {
+    session_id: input.int({ required: true }),
+    ...sessionInput,
+    roll_label: input.text({ methods: ["trim"], nullable: true }),
+    format: input.text({ methods: ["trim"], nullable: true }),
+    camera: input.text({ methods: ["trim"], nullable: true }),
+    dilution: input.text({ methods: ["trim"], nullable: true }),
+    steps_log: input.json({ nullable: true }),
+    notes: input.text({ nullable: true }),
+  },
   stack: [
     s.db.get({ table: devSessions, fieldValue: inp("session_id"), as: "session" }),
     ...guard.owner("session", "user_id", { message: "Session not found.", errorType: "notfound" }),
     ...validateSession(),
-    s.db.edit({ table: devSessions, fieldValue: inp("session_id"), row: sessionRow, as: "session" }),
+    s.db.edit({
+      table: devSessions,
+      fieldValue: inp("session_id"),
+      row: {
+        ...sessionRow,
+        roll_label: keepIfOmitted("roll_label", "session"),
+        format: keepIfOmitted("format", "session"),
+        camera: keepIfOmitted("camera", "session"),
+        dilution: keepIfOmitted("dilution", "session"),
+        steps_log: keepIfOmitted("steps_log", "session"),
+        notes: keepIfOmitted("notes", "session"),
+      },
+      as: "session",
+    }),
   ],
   response: ref("session"),
 });
