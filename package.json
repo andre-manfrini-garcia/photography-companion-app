@@ -44,7 +44,8 @@
   },
   "xanosdk": {
     "@xano/sdk": {
-      "engine": "v0.2.16"
+      "engine": "v0.2.16",
+      "staticHost": "default"
     }
   }
 }
